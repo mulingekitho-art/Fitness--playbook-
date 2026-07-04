@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-gumroad-field="name">The Busy Person's Fitness Playbook</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          ink: '#1A1A2E',
+          inkdark: '#0f0f1e',
+          flame: '#E8450A',
+          flamelight: '#FF6B35',
+          sage: '#4A7C59',
+          sagelight: '#6BAF7A',
+          gold: '#C9A84C',
+          mist: '#F0EBE3',
+          cream: '#FAF7F2',
+        },
+        fontFamily: {
+          serif: ['Georgia', 'Cambria', 'serif'],
+          mono: ['Courier New', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+
+  /* ── DARK MODE AUTO-DETECT ── */
+  @media (prefers-color-scheme: dark) { html { class: 'dark'; } }
+
+  /* ── ANIMATIONS ── */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-14px) rotate(-1deg); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,69,10,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(232,69,10,0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes countup { from { opacity:0; } to { opacity:1; } }
+
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .animate-fadeup { animation: fadeUp 0.7s ease forwards; }
+  .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+  .hero-child { opacity: 0; }
+  .hero-child:nth-child(1) { animation: fadeUp 0.6s 0.1s ease forwards; }
+  .hero-child:nth-child(2) { animation: fadeUp 0.6s 0.25s ease forwards; }
+  .hero-child:nth-child(3) { animation: fadeUp 0.6s 0.4s ease forwards; }
+  .hero-child:nth-child(4) { animation: fadeUp 0.6s 0.55s ease forwards; }
+  .hero-child:nth-child(5) { animation: fadeUp 0.6s 0.7s ease forwards; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── BUY BUTTON BASE ── */
+  [data-gumroad-action="buy"] {
+    cursor: pointer;
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-weight: 700;
+    border: none;
+    width: 100%;
+  }
+  [data-gumroad-action="buy"]:hover { transform: translateY(-2px); }
+
+  /* ── GRADIENT TEXT ── */
+  .gradient-text {
+    background: linear-gradient(135deg, #FF6B35, #C9A84C);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── SHIMMER BADGE ── */
+  .shimmer-badge {
+    background: linear-gradient(90deg, #E8450A 0%, #FF6B35 40%, #C9A84C 60%, #E8450A 100%);
+    background-size: 200% auto;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* ── CARD HOVER ── */
+  .card-hover { transition: all 0.3s ease; }
+  .card-hover:hover { transform: translateY(-6px); }
+
+  /* ── CUSTOM SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #1A1A2E; }
+  ::-webkit-scrollbar-thumb { background: #E8450A; border-radius: 3px; }
+
+  /* ── TIER CARD FEATURED ── */
+  .tier-featured {
+    background: #1A1A2E;
+    border: 2px solid #E8450A;
+    transform: scale(1.04);
+    box-shadow: 0 20px 60px rgba(232,69,10,0.25);
+  }
+  .tier-featured:hover { transform: scale(1.04) translateY(-6px) !important; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #E8450A, #FF6B35);
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 9999;
+    transition: width 0.1s ease;
+  }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    backdrop-filter: blur(12px);
+    background: rgba(26,26,46,0.92);
+    border-bottom: 1px solid rgba(232,69,10,0.3);
+  }
+  .sticky-nav.visible { transform: translateY(0); }
+
+  /* modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(0,0,0,0.8);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: #1A1A2E; border: 1px solid rgba(232,69,10,0.4);
+    padding: 48px 40px; max-width: 520px; width: 90%;
+    transform: scale(0.9); transition: transform 0.3s ease;
+  }
+  .modal-overlay.open .modal-box { transform: scale(1); }
+
+  /* Dark mode overrides */
+  .dark body { background: #0f0f1e; color: #fff; }
+</style>
+</head>
+<body class="bg-cream text-ink">
+
+<!-- SCROLL PROGRESS BAR -->
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav" id="stickyNav">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <span class="font-serif font-bold text-white text-lg">Busy Person's <span class="text-flamelight">Fitness</span> Playbook</span>
+    <a data-gumroad-action="buy" data-gumroad-option="Full Bundle"
+       class="bg-flame text-white text-sm font-bold px-6 py-3 animate-pulse-glow">
+      Get it Now — $47
+    </a>
+  </div>
+</nav>
+
+<!-- URGENCY STRIP -->
+<div class="bg-flame text-white text-center py-3 px-4">
+  <p class="text-xs font-mono tracking-widest uppercase">
+    🔥 Launch Week Offer — Full Bundle $47 (Normally $91) — Limited Time
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+<section class="bg-ink min-h-screen relative overflow-hidden flex items-center">
+
+  <!-- Background glow -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute top-0 right-0 w-3/4 h-full"
+         style="background: radial-gradient(ellipse 60% 70% at 80% 20%, rgba(232,69,10,0.18) 0%, transparent 65%)"></div>
+    <div class="absolute bottom-0 left-0 w-1/2 h-1/2"
+         style="background: radial-gradient(ellipse 50% 50% at 20% 80%, rgba(74,124,89,0.08) 0%, transparent 65%)"></div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-6 lg:px-16 py-24 grid lg:grid-cols-2 gap-16 items-center w-full relative z-10">
+
+    <!-- Left -->
+    <div>
+      <p class="hero-child flex items-center gap-3 font-mono text-flamelight text-xs tracking-widest uppercase mb-7">
+        <span class="inline-block w-8 h-px bg-flamelight"></span>
+        Digital Fitness Playbook
+      </p>
+
+      <h1 class="hero-child font-serif text-5xl lg:text-7xl font-black text-white leading-tight mb-6">
+        20 Minutes.<br>
+        <span class="text-flamelight">Real Meals.</span><br>
+        Real Results.
+      </h1>
+
+      <p class="hero-child text-lg text-white/70 leading-relaxed mb-10 max-w-lg">
+        The complete system for busy people who are done starting over — workouts that fit your lunch break, meals you can actually prep, and accountability that makes it all stick.
+      </p>
+
+      <!-- Stats -->
+      <div class="hero-child flex gap-10 mb-10">
+        <div>
+          <div class="font-serif text-4xl font-bold text-flamelight">20</div>
+          <div class="font-mono text-xs text-white/40 tracking-widest uppercase mt-1">Min / Session</div>
+        </div>
+        <div>
+          <div class="font-serif text-4xl font-bold text-flamelight">4</div>
+          <div class="font-mono text-xs text-white/40 tracking-widest uppercase mt-1">Week System</div>
+        </div>
+        <div>
+          <div class="font-serif text-4xl font-bold text-flamelight">0</div>
+          <div class="font-mono text-xs text-white/40 tracking-widest uppercase mt-1">Equipment</div>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <div class="hero-child max-w-sm">
+        <a data-gumroad-action="buy" data-gumroad-option="Full Bundle"
+           class="bg-flame hover:bg-flamelight text-white text-lg font-bold py-5 px-8 mb-3 animate-pulse-glow">
+          Get the Full Bundle — $47 →
+        </a>
+        <p class="text-center font-mono text-xs text-white/40 tracking-wider">
+          Instant download · 30-day guarantee · Ships worldwide
+        </p>
+      </div>
+    </div>
+
+    <!-- Right — Book Mockup -->
+    <div class="hidden lg:flex items-center justify-center">
+      <div class="animate-float w-72 relative"
+           style="background:linear-gradient(135deg,#2A2A4A,#1A1A2E);border:1px solid rgba(232,69,10,0.35);padding:36px 28px;
+                  box-shadow:-8px 8px 0 rgba(232,69,10,0.6),-16px 16px 0 rgba(232,69,10,0.3),0 40px 80px rgba(0,0,0,0.6)">
+        <span class="font-mono text-flamelight text-xs tracking-widest border border-flame px-3 py-1 inline-block mb-6">Digital Playbook</span>
+        <h2 class="font-serif text-2xl font-black text-white leading-tight mb-2">The Busy Person's<br><span class="text-flamelight">Fitness</span><br>Playbook</h2>
+        <p class="text-white/40 text-xs italic mb-5">20-Min Workouts · Meal Prep · Accountability</p>
+        <div class="w-10 h-0.5 bg-flame mb-5"></div>
+        <ul class="space-y-2 mb-6">
+          <li class="font-mono text-xs text-white/70 flex gap-2"><span class="text-sagelight">✓</span>4-Week Workout Calendar</li>
+          <li class="font-mono text-xs text-white/70 flex gap-2"><span class="text-sagelight">✓</span>Sunday Meal Prep System</li>
+          <li class="font-mono text-xs text-white/70 flex gap-2"><span class="text-sagelight">✓</span>Accountability Architecture</li>
+          <li class="font-mono text-xs text-white/70 flex gap-2"><span class="text-sagelight">✓</span>3 Free Bonus Resources</li>
+          <li class="font-mono text-xs text-white/70 flex gap-2"><span class="text-sagelight">✓</span>No Gym Required</li>
+        </ul>
+        <div class="bg-flame text-white font-serif text-2xl font-bold text-center py-3">$47</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/30 font-mono text-xs tracking-widest" style="animation: float 2.5s ease-in-out infinite">
+    SCROLL ↓
+  </div>
+</section>
+
+<!-- ════════════════════ PAIN SECTION ════════════════════ -->
+<section class="bg-mist py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal">
+      <p class="font-mono text-flame text-xs tracking-widest uppercase mb-4">Sound Familiar?</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-ink leading-tight max-w-2xl">
+        You're not lazy. You just don't have a system built for your real life.
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-px mt-16 bg-ink/10 reveal">
+      <div class="bg-cream p-10 relative">
+        <span class="font-serif text-8xl text-flame/10 absolute top-4 left-6 leading-none">"</span>
+        <p class="text-base font-medium text-ink leading-relaxed mb-4">I start every Monday strong, then by Wednesday I've already skipped two workouts and ordered takeout three times.</p>
+        <p class="font-mono text-xs text-ink/40 tracking-wider">— Every busy professional, ever</p>
+      </div>
+      <div class="bg-cream p-10 relative">
+        <span class="font-serif text-8xl text-flame/10 absolute top-4 left-6 leading-none">"</span>
+        <p class="text-base font-medium text-ink leading-relaxed mb-4">I don't have an hour for the gym. By the time I'm done with work and the kids, I'm completely drained.</p>
+        <p class="font-mono text-xs text-ink/40 tracking-wider">— Parent of two, working full-time</p>
+      </div>
+      <div class="bg-cream p-10 relative">
+        <span class="font-serif text-8xl text-flame/10 absolute top-4 left-6 leading-none">"</span>
+        <p class="text-base font-medium text-ink leading-relaxed mb-4">I've tried everything — YouTube, apps, plans — but nothing tells me exactly what to eat AND when to train.</p>
+        <p class="font-mono text-xs text-ink/40 tracking-wider">— Someone restarting for the 10th time</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ WHAT'S INSIDE ════════════════════ -->
+<section class="bg-ink py-24 px-6 relative overflow-hidden">
+  <div class="absolute bottom-0 right-0 font-serif text-white/[0.02] text-9xl font-black leading-none pointer-events-none select-none">PLAYBOOK</div>
+
+  <div class="max-w-5xl mx-auto relative z-10">
+    <div class="reveal">
+      <p class="font-mono text-sagelight text-xs tracking-widest uppercase mb-4">What's Inside</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-white leading-tight">Three Systems. One Complete Solution.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-16">
+
+      <!-- Part 1 -->
+      <div class="reveal card-hover border border-white/8 bg-white/[0.02] p-9 hover:border-flame hover:bg-flame/5">
+        <p class="font-mono text-flamelight text-xs tracking-widest mb-5">PART 01</p>
+        <div class="text-4xl mb-4">⚡</div>
+        <h3 class="font-serif text-xl font-bold text-white mb-3">The 20-Minute Workout System</h3>
+        <p class="text-white/60 text-sm leading-relaxed mb-6">High-efficiency workouts designed around your real schedule. Every session fits inside a lunch break or morning routine.</p>
+        <ul class="space-y-2">
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>4-week progressive calendar</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>HIIT + bodyweight circuits</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>No gym or equipment needed</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Beginner modifications included</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Printable workout tracker</li>
+        </ul>
+      </div>
+
+      <!-- Part 2 -->
+      <div class="reveal card-hover border border-white/8 bg-white/[0.02] p-9 hover:border-flame hover:bg-flame/5">
+        <p class="font-mono text-flamelight text-xs tracking-widest mb-5">PART 02</p>
+        <div class="text-4xl mb-4">🥗</div>
+        <h3 class="font-serif text-xl font-bold text-white mb-3">The Sunday Meal Prep Playbook</h3>
+        <p class="text-white/60 text-sm leading-relaxed mb-6">One prep session on Sunday sets you up to eat well all week — in under 2 hours. Stop deciding when you're tired and hungry.</p>
+        <ul class="space-y-2">
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>4-week rotating meal plan</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Simple recipes under 30 min</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Weekly grocery shopping lists</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Macro & calorie cheat sheet</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Budget-friendly global options</li>
+        </ul>
+      </div>
+
+      <!-- Part 3 -->
+      <div class="reveal card-hover border border-white/8 bg-white/[0.02] p-9 hover:border-flame hover:bg-flame/5">
+        <p class="font-mono text-flamelight text-xs tracking-widest mb-5">PART 03</p>
+        <div class="text-4xl mb-4">🎯</div>
+        <h3 class="font-serif text-xl font-bold text-white mb-3">The Accountability Architecture</h3>
+        <p class="text-white/60 text-sm leading-relaxed mb-6">The system most fitness products skip — and the reason most people quit by week two. This is what makes everything else stick.</p>
+        <ul class="space-y-2">
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Daily 5-minute check-in habit</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Weekly review & reset protocol</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>How to recover from missed days</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>Minimum viable workout rule</li>
+          <li class="text-white/50 text-xs font-mono flex gap-2"><span class="text-flamelight">–</span>30-day habit stacking framework</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ BEFORE / AFTER ════════════════════ -->
+<section class="bg-cream py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <p class="font-mono text-flame text-xs tracking-widest uppercase mb-4">Your Transformation</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-ink">From surviving the week to owning it.</h2>
+    </div>
+
+    <div class="reveal grid md:grid-cols-2 gap-6">
+      <!-- Before -->
+      <div>
+        <div class="font-mono text-xs tracking-widest uppercase bg-ink/8 text-ink/50 text-center py-3 mb-3">Before the Playbook</div>
+        <div class="space-y-3">
+          <div class="bg-ink/4 border-l-4 border-ink/20 px-5 py-4 text-ink/50 text-sm">Skipping workouts because you "don't have time"</div>
+          <div class="bg-ink/4 border-l-4 border-ink/20 px-5 py-4 text-ink/50 text-sm">Eating whatever's quick and regretting it later</div>
+          <div class="bg-ink/4 border-l-4 border-ink/20 px-5 py-4 text-ink/50 text-sm">Restarting your fitness plan every other week</div>
+          <div class="bg-ink/4 border-l-4 border-ink/20 px-5 py-4 text-ink/50 text-sm">Feeling guilty every Sunday about the week wasted</div>
+          <div class="bg-ink/4 border-l-4 border-ink/20 px-5 py-4 text-ink/50 text-sm">Buying groceries that rot because there's no plan</div>
+        </div>
+      </div>
+      <!-- After -->
+      <div>
+        <div class="font-mono text-xs tracking-widest uppercase bg-sage text-white text-center py-3 mb-3">After the Playbook</div>
+        <div class="space-y-3">
+          <div class="bg-sagelight/10 border-l-4 border-sage px-5 py-4 text-ink font-medium text-sm">20-minute sessions that fit your lunch break or morning</div>
+          <div class="bg-sagelight/10 border-l-4 border-sage px-5 py-4 text-ink font-medium text-sm">Pre-prepped meals ready to grab every single day</div>
+          <div class="bg-sagelight/10 border-l-4 border-sage px-5 py-4 text-ink font-medium text-sm">A system so simple you can't talk yourself out of it</div>
+          <div class="bg-sagelight/10 border-l-4 border-sage px-5 py-4 text-ink font-medium text-sm">Sunday prep that sets your whole week up for success</div>
+          <div class="bg-sagelight/10 border-l-4 border-sage px-5 py-4 text-ink font-medium text-sm">A grocery list that saves money and eliminates waste</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ BONUSES ════════════════════ -->
+<section class="bg-mist py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <p class="font-mono text-flame text-xs tracking-widest uppercase mb-4">Free Bonuses Included</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-ink">Three extras worth $44 — yours free.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      <div class="bg-white pt-8 px-7 pb-7 border-t-4 border-gold relative">
+        <span class="absolute -top-3.5 left-6 bg-gold text-ink font-mono text-xs font-bold px-3 py-1 tracking-widest">BONUS #1 — FREE</span>
+        <div class="text-4xl mb-4">📋</div>
+        <h3 class="font-serif text-lg font-bold text-ink mb-2">The 5-Minute Morning Checklist</h3>
+        <p class="text-sm text-ink/60 leading-relaxed mb-4">A daily morning card that takes five minutes and sets your mindset, movement, and nutrition intention for the entire day.</p>
+        <p class="font-mono text-xs text-gold tracking-wider">VALUE: $17 — YOURS FREE</p>
+      </div>
+      <div class="bg-white pt-8 px-7 pb-7 border-t-4 border-gold relative">
+        <span class="absolute -top-3.5 left-6 bg-gold text-ink font-mono text-xs font-bold px-3 py-1 tracking-widest">BONUS #2 — FREE</span>
+        <div class="text-4xl mb-4">🛒</div>
+        <h3 class="font-serif text-lg font-bold text-ink mb-2">The Grocery Master List</h3>
+        <p class="text-sm text-ink/60 leading-relaxed mb-4">40+ affordable, globally available ingredients that fuel every workout and meal. Works on any budget, anywhere in the world.</p>
+        <p class="font-mono text-xs text-gold tracking-wider">VALUE: $12 — YOURS FREE</p>
+      </div>
+      <div class="bg-white pt-8 px-7 pb-7 border-t-4 border-gold relative">
+        <span class="absolute -top-3.5 left-6 bg-gold text-ink font-mono text-xs font-bold px-3 py-1 tracking-widest">BONUS #3 — FREE</span>
+        <div class="text-4xl mb-4">📊</div>
+        <h3 class="font-serif text-lg font-bold text-ink mb-2">The 30-Day Progress Tracker</h3>
+        <p class="text-sm text-ink/60 leading-relaxed mb-4">Log workouts, meals, energy, and mood over 30 days. Seeing your own progress is the most powerful motivator that exists.</p>
+        <p class="font-mono text-xs text-gold tracking-wider">VALUE: $15 — YOURS FREE</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TESTIMONIALS ════════════════════ -->
+<section class="bg-ink py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <p class="font-mono text-sagelight text-xs tracking-widest uppercase mb-4">What People Are Saying</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-white">Real people. Real schedules. Real results.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      <div class="border border-white/8 bg-white/[0.03] p-9">
+        <div class="text-gold text-base tracking-widest mb-5">★★★★★</div>
+        <p class="text-white/80 text-sm italic leading-relaxed mb-6">"I've bought four fitness programs in the past two years and never finished one. I actually completed all four weeks of this. The 20-minute sessions are the only reason — I do them before my kids wake up."</p>
+        <p class="font-mono text-flamelight text-xs tracking-wider">AMARA O.</p>
+        <p class="text-white/40 text-xs mt-1">Teacher & Mother of 3 — Lagos</p>
+      </div>
+      <div class="border border-white/8 bg-white/[0.03] p-9">
+        <div class="text-gold text-base tracking-widest mb-5">★★★★★</div>
+        <p class="text-white/80 text-sm italic leading-relaxed mb-6">"The meal prep section alone was worth 10x the price. I used to spend $40 on delivery weekly. Now I spend $30 at the market on Sunday and eat better all week. My wallet and waist both thank me."</p>
+        <p class="font-mono text-flamelight text-xs tracking-wider">KEVIN M.</p>
+        <p class="text-white/40 text-xs mt-1">Developer — Nairobi, Kenya</p>
+      </div>
+      <div class="border border-white/8 bg-white/[0.03] p-9">
+        <div class="text-gold text-base tracking-widest mb-5">★★★★★</div>
+        <p class="text-white/80 text-sm italic leading-relaxed mb-6">"The accountability section changed how I think about fitness. I used to quit after missing one day. Now I know how to recover and keep going. 6 weeks in — that's a personal record for me."</p>
+        <p class="font-mono text-flamelight text-xs tracking-wider">FATIMA R.</p>
+        <p class="text-white/40 text-xs mt-1">Marketing Manager — Accra, Ghana</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ PRICING ════════════════════ -->
+<section class="bg-cream py-24 px-6" id="pricing">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <p class="font-mono text-flame text-xs tracking-widest uppercase mb-4">Choose Your Plan</p>
+      <h2 class="font-serif text-4xl lg:text-5xl font-bold text-ink">One-time purchase. Instant download.</h2>
+      <p class="text-ink/60 mt-4 text-base max-w-md mx-auto">No subscriptions. No surprises. Pick the tier that fits where you are right now.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 items-start reveal">
+
+      <!-- STARTER -->
+      <div class="card-hover bg-white border border-ink/12 p-10">
+        <p class="font-mono text-xs tracking-widest uppercase text-ink/50 mb-4">Starter</p>
+        <div class="font-serif text-5xl font-bold text-ink mb-1">$17</div>
+        <div class="w-10 h-px bg-ink/15 my-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Core Playbook PDF</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>4-Week Workout Calendar</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Basic Meal Prep Guide</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Accountability Framework</li>
+        </ul>
+        <a data-gumroad-action="buy" data-gumroad-option="Starter"
+           class="bg-transparent border-2 border-ink/20 hover:bg-ink hover:text-white text-ink py-4 font-bold text-sm">
+          Get Starter — $17
+        </a>
+      </div>
+
+      <!-- FULL BUNDLE (FEATURED) -->
+      <div class="card-hover tier-featured p-10 relative">
+        <span class="absolute -top-4 left-1/2 -translate-x-1/2 shimmer-badge text-white font-mono text-xs font-bold px-5 py-2 tracking-widest whitespace-nowrap">🔥 MOST POPULAR</span>
+        <p class="font-mono text-xs tracking-widest uppercase text-white/50 mb-4">Full Bundle</p>
+        <div class="text-white/40 text-sm line-through mb-1">$91 value</div>
+        <div class="font-serif text-5xl font-bold text-flamelight mb-1">$47</div>
+        <div class="font-mono text-xs text-sagelight tracking-widest mb-1">YOU SAVE $44</div>
+        <div class="w-10 h-px bg-white/15 my-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>Complete Playbook PDF</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>4-Week Progressive Workout Plan</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>Full Sunday Meal Prep System</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>Accountability Architecture</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>BONUS: Morning Checklist</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>BONUS: Grocery Master List</li>
+          <li class="flex gap-3 text-sm text-white/80"><span class="text-sagelight font-bold">✓</span>BONUS: 30-Day Progress Tracker</li>
+        </ul>
+        <a data-gumroad-action="buy" data-gumroad-option="Full Bundle"
+           class="bg-flame hover:bg-flamelight text-white py-5 font-bold text-base animate-pulse-glow">
+          Get Full Bundle — $47
+        </a>
+      </div>
+
+      <!-- VIP -->
+      <div class="card-hover bg-white border border-ink/12 p-10">
+        <p class="font-mono text-xs tracking-widest uppercase text-ink/50 mb-4">VIP Package</p>
+        <div class="font-serif text-5xl font-bold text-ink mb-1">$97</div>
+        <div class="font-mono text-xs text-gold tracking-widest mb-1">MAXIMUM RESULTS</div>
+        <div class="w-10 h-px bg-ink/15 my-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Everything in Full Bundle</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>7-Day Email Coaching Series</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Personal Week-1 Check-In</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Private WhatsApp Support Group</li>
+          <li class="flex gap-3 text-sm text-ink"><span class="text-sagelight font-bold">✓</span>Lifetime Updates Included</li>
+        </ul>
+        <a data-gumroad-action="buy" data-gumroad-option="VIP"
+           class="bg-transparent border-2 border-ink/20 hover:bg-ink hover:text-white text-ink py-4 font-bold text-sm">
+          Get VIP — $97
+        </a>
+      </div>
+
+    </div>
+
+    <!-- GUARANTEE -->
+    <div class="reveal mt-12 flex gap-6 items-start bg-sagelight/10 border border-sagelight/30 p-8 max-w-2xl mx-auto">
+      <span class="text-5xl flex-shrink-0">🛡️</span>
+      <div>
+        <h4 class="font-serif text-xl font-bold text-sage mb-2">30-Day Money-Back Guarantee</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Try the full playbook for 30 days. If you follow the system and aren't seeing results, email me and I'll refund every cent. No hoops, no hard feelings.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════ FAQ ════════════════════ -->
+<section class="bg-mist py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <p class="font-mono text-flame text-xs tracking-widest uppercase mb-4">Questions Answered</p>
+      <h2 class="font-serif text-4xl font-bold text-ink">FAQ</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 reveal" id="faqGrid">
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">Do I need a gym or equipment?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Absolutely not. Every workout uses only bodyweight. You can do each session in your bedroom, living room, or backyard. All you need is yourself and 20 minutes.</p>
+      </div>
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">Is this too advanced for a total beginner?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">This was built with beginners in mind. Every exercise has a beginner modification and the program starts gently before building intensity. If you can walk, you can do week one.</p>
+      </div>
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">How do I receive my playbook?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Instantly. As soon as payment is confirmed you receive an email with your download link. Save it to your phone, tablet, or computer — accessible anywhere, forever.</p>
+      </div>
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">Will the meals work outside Western countries?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Yes — designed with a global audience in mind. Ingredients are simple, affordable, and available at most local markets worldwide. No expensive supplements required.</p>
+      </div>
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">What if I miss a day? Does the plan fall apart?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Part 03 covers exactly this. Missing one day doesn't ruin your progress — quitting does. The playbook teaches you a recovery protocol so a bad day never becomes a bad week.</p>
+      </div>
+      <div class="bg-white p-8 border-l-4 border-transparent hover:border-flame transition-colors cursor-pointer faq-item">
+        <h4 class="font-serif text-lg font-bold text-ink mb-3">Can I refer others and earn a commission?</h4>
+        <p class="text-ink/60 text-sm leading-relaxed">Yes! We have a 40% affiliate program. Share your personal referral link and earn $7–$39 for every sale you generate. Gumroad handles all the tracking automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ FINAL CTA ════════════════════ -->
+<section class="bg-flame py-24 px-6 text-center relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"></div>
+  <div class="max-w-3xl mx-auto relative z-10 reveal">
+    <h2 class="font-serif text-5xl lg:text-7xl font-black text-white leading-tight mb-6">
+      Your next 4 weeks start right now.
+    </h2>
+    <p class="text-white/85 text-lg mb-12">Stop waiting for the perfect moment. The system is ready — are you?</p>
+    <a data-gumroad-action="buy" data-gumroad-option="Full Bundle"
+       class="inline-block bg-white text-flame hover:bg-ink hover:text-white text-lg font-bold py-6 px-16 mb-6 transition-all duration-200 hover:shadow-2xl">
+      Yes — I'm Ready. Get the Playbook →
+    </a>
+    <p class="font-mono text-xs text-white/50 tracking-wider">Instant download · 30-day money-back guarantee · One-time payment</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-ink py-10 px-6">
+  <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <span class="font-serif text-xl font-bold text-white">Busy Person's <span class="text-flamelight">Fitness</span> Playbook</span>
+    <p class="font-mono text-xs text-white/30 tracking-wider">© 2026 · Digital Product · Instant Download Worldwide · 30-Day Guarantee</p>
+  </div>
+</footer>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+  // ── Scroll Progress Bar ──
+  window.addEventListener('scroll', function () {
+    var scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progressBar').style.width = scrolled + '%';
+  });
+
+  // ── Sticky Nav ──
+  var heroH = document.querySelector('.bg-ink.min-h-screen').offsetHeight;
+  var nav = document.getElementById('stickyNav');
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > heroH * 0.6) nav.classList.add('visible');
+    else nav.classList.remove('visible');
+  });
+
+  // ── Scroll Reveal ──
+  var reveals = document.querySelectorAll('.reveal');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(function (el) { observer.observe(el); });
+
+  // ── Dark mode toggle based on system preference ──
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+  }
+
+  // ── Smooth hover lift for buy buttons ──
+  document.querySelectorAll('[data-gumroad-action="buy"]').forEach(function (btn) {
+    btn.addEventListener('mouseenter', function () { this.style.filter = 'brightness(1.08)'; });
+    btn.addEventListener('mouseleave', function () { this.style.filter = ''; });
+  });
+</script>
+
+</body>
+</html>
